@@ -1,0 +1,18 @@
+notify:
+  target:
+    entity:
+      domain: notify
+      integration: awtrix_ng_notify
+  fields:
+    message:
+      required: true
+      example: "Doorbell"
+      selector:
+        text:
+    title:
+      selector:
+        text:
+    data:
+      example: '{"icon": "87", "textColor": "#00AAFF"}'
+      selector:
+        object:

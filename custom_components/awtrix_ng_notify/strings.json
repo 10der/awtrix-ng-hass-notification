@@ -1,0 +1,50 @@
+{
+  "config": {
+    "step": {
+      "confirm": {
+        "title": "AWTRIX NG Notify",
+        "description": "Adds a notify entity to every AWTRIX NG clock that MQTT discovery has added."
+      }
+    },
+    "abort": {
+      "not_awtrix": "Not an AWTRIX NG clock",
+      "already_in_progress": "Setup is already in progress"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "AWTRIX NG Notify options",
+        "data": {
+          "default_alert_settings": "Default notification settings"
+        },
+        "data_description": {
+          "default_alert_settings": "Used by notify.send_message for all clocks (e.g. sound, textColor, repeat, layout)."
+        }
+      }
+    },
+    "error": {
+      "not_a_dict": "Must be a mapping"
+    }
+  },
+  "services": {
+    "notify": {
+      "name": "Send AWTRIX notification",
+      "description": "Send a notification with an AWTRIX payload. An empty message dismisses the active one.",
+      "fields": {
+        "message": {
+          "name": "Message",
+          "description": "Text to show."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Not sent to the clock."
+        },
+        "data": {
+          "name": "Data",
+          "description": "Additional AWTRIX payload keys."
+        }
+      }
+    }
+  }
+}
