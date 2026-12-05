@@ -50,9 +50,12 @@ action: tts.speak
 target:
   entity_id: tts.google_translate_en_com
 data:
-  media_player_entity_id: media_player.awtrix_hall_speaker
-  message: Someone is at the door
+  media_player_entity_id: media_player.awtrix_bedroom_tc002_speaker
+  language: uk
+  message: Перевірка голосових сповіщень
 ```
+
+`language` is optional: pick one your TTS engine knows. Take the speaker entity id from your own list.
 
 - Needs a clock that plays an MP3 from an address (TC002). Other clocks reject the command.
 - MP3 only, up to 4 MB. The clock downloads the whole file, then plays it.
