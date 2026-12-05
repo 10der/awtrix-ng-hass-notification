@@ -3,7 +3,7 @@
     "step": {
       "confirm": {
         "title": "AWTRIX NG Notify",
-        "description": "Adds a notify entity to every AWTRIX NG clock that MQTT discovery has added."
+        "description": "Adds a notify entity and a speaker to every AWTRIX NG clock that MQTT discovery has added."
       }
     },
     "abort": {

@@ -15,14 +15,17 @@ from .const import MAX_COMMAND_BYTES, MQTT_OVERHEAD_BYTES, RESULT_TIMEOUT
 
 CMD_NOTIFY = "cmd/notify"
 CMD_DISMISS = "cmd/notify/dismiss"
+CMD_AUDIO_PLAY = "cmd/audio/play"
+CMD_AUDIO_STOP = "cmd/audio/stop"
 
 
 class AwtrixCommander:
     """Publish a command and wait for the clock's answer on <topic>/result."""
 
-    def __init__(self, hass: HomeAssistant) -> None:
+    def __init__(self, hass: HomeAssistant, commands: tuple[str, ...]) -> None:
         """Initialize."""
         self._hass = hass
+        self._commands = commands
         self._prefix: str | None = None
         self._prefix_lock = asyncio.Lock()
         # The answer has no correlation id, so only one command may be in flight.
@@ -37,7 +40,7 @@ class AwtrixCommander:
             if prefix == self._prefix:
                 return
             self.async_unsubscribe()
-            for command in (CMD_NOTIFY, CMD_DISMISS):
+            for command in self._commands:
                 topic = f"{prefix}/{command}/result"
                 ready = asyncio.Event()
                 self._unsubscribers.append(
@@ -65,6 +68,14 @@ class AwtrixCommander:
         """Dismiss the active notification."""
         await self._async_command(CMD_DISMISS, "")
 
+    async def async_play(self, url: str) -> None:
+        """Play an MP3 from the address."""
+        await self._async_command(CMD_AUDIO_PLAY, json_dumps({"file": url}))
+
+    async def async_stop_alert(self) -> None:
+        """Stop the alert sound."""
+        await self._async_command(CMD_AUDIO_STOP, json_dumps({"group": "alert"}))
+
     async def _async_command(self, command: str, payload: str) -> None:
         async with self._command_lock:
             if self._prefix is None:
@@ -73,7 +84,7 @@ class AwtrixCommander:
             size = len(topic.encode()) + len(payload.encode()) + MQTT_OVERHEAD_BYTES
             if size > MAX_COMMAND_BYTES:
                 raise HomeAssistantError(
-                    f"Notification is {size} bytes, the clock accepts {MAX_COMMAND_BYTES}"
+                    f"Command is {size} bytes, the clock accepts {MAX_COMMAND_BYTES}"
                 )
 
             result_topic = f"{topic}/result"
@@ -115,7 +126,7 @@ def _check_answer(answer: str) -> None:
 
     error = result.get("error")
     error = error if isinstance(error, dict) else {}
-    text = f"The clock rejected the notification: {error.get('message') or answer}"
+    text = f"The clock rejected the command: {error.get('message') or answer}"
     if field := error.get("field"):
         text += f" (field: {field})"
     raise HomeAssistantError(text)

@@ -1,6 +1,6 @@
 # AWTRIX NG Notify
 
-Notifications for AWTRIX NG clocks. Adds a `notify` entity to each clock that the firmware's own
+Text and voice notifications for AWTRIX NG clocks. Adds a `notify` entity and a speaker (`media_player`) to each clock that the firmware's own
 MQTT discovery has already added to Home Assistant. No IP, no password, no polling.
 
 ## Requirements
@@ -40,6 +40,27 @@ An empty `message` dismisses the active notification. The native clock device ca
 
 The default settings (integration options) apply to `notify.send_message` only. A `layout` in them
 may use `{{ message }}` and `{{ title }}`. See [EXAMPLES.md](EXAMPLES.md).
+
+## Voice
+
+The speaker plays what `tts.speak` or `media_player.play_media` gives it:
+
+```yaml
+action: tts.speak
+target:
+  entity_id: tts.google_translate_en_com
+data:
+  media_player_entity_id: media_player.awtrix_hall_speaker
+  message: Someone is at the door
+```
+
+- Needs a clock that plays an MP3 from an address (TC002). Other clocks reject the command.
+- MP3 only, up to 4 MB. The clock downloads the whole file, then plays it.
+- The Home Assistant URL must be reachable by the clock; with https it must trust the certificate.
+- The clock waits about 5 seconds for data. A slower TTS engine (long text, not cached) is not
+  played; the action still succeeds and the reason is only a warning in the log.
+- `playing` and `stop` cover every alert sound of the clock, notification sounds included.
+- Volume is set with the clock's own volume entities.
 
 ## Limits
 

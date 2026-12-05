@@ -1,4 +1,4 @@
-"""Notifications for AWTRIX NG clocks discovered by their own MQTT integration."""
+"""Text and voice notifications for AWTRIX NG clocks discovered over MQTT."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from .const import DOMAIN, SERVICE_NOTIFY
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-PLATFORMS = [Platform.NOTIFY]
+PLATFORMS = [Platform.NOTIFY, Platform.MEDIA_PLAYER]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -38,7 +38,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up the notify entities."""
+    """Set up the entities."""
     if not await mqtt.async_wait_for_mqtt_client(hass):
         raise ConfigEntryNotReady("MQTT is not available")
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -46,5 +46,5 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Unload the notify entities."""
+    """Unload the entities."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
